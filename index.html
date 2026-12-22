@@ -111,11 +111,8 @@ summary{cursor:pointer;padding:10px 0;color:var(--sub);font-size:15px}
   <div id="stat"></div>
 </section>
 <section id="vAdmin" hidden>
-  <div class="card"><b>แอดมิน</b><div id="aS" style="margin:4px 0 10px"></div>
-    <button id="aO" style="width:100%" hidden>ออกจากระบบเครื่องนี้</button>
-  <p class="s"><a id="sheet" target="_blank" rel="noopener" style="color:var(--green)">เปิดชีทข้อมูล</a></p>
-    <div id="aD"><div style="margin:8px 0"><label for="cK">รหัสเชื่อมต่อ (เฉพาะแอดมิน กรอกครั้งเดียว)</label><input id="cK" type="password" autocomplete="off"></div>
-    <button id="cB" class="main">เข้าสู่ระบบแอดมิน</button></div><div class="msg" id="cM" role="status"></div><a id="aL" style="color:var(--green);font-size:15px" hidden>หรือเข้าด้วยบัญชี Google</a></div>
+  <div class="card" id="aC"><b>ข้อมูลในชีท</b><div class="msg" id="cM" role="status" style="min-height:0"></div>
+    <p class="s" style="margin:6px 0 0"><a id="sheet" target="_blank" rel="noopener" style="color:var(--green)">เปิดชีทข้อมูล</a></p></div>
   <div class="card" id="fC"><b>สวนของเรา</b><div id="fL"></div>
     <button id="fA" style="width:100%;margin-top:8px">+ เพิ่มสวน</button>
     <div id="fF" hidden style="margin-top:12px">
@@ -129,7 +126,7 @@ summary{cursor:pointer;padding:10px 0;color:var(--sub);font-size:15px}
 </section>
 </main>
 <dialog id="dlg" aria-labelledby="dT"><b id="dT" style="font-size:20px"></b><p id="dP"></p><button id="dNo" class="main"></button><button id="dYes" class="bad" style="margin-top:14px"></button></dialog>
-<nav><div class="row r3"><button id="nW" aria-pressed="true">ชั่งขาย</button><button id="nS" aria-pressed="false">สถิติ</button><button id="nA" aria-pressed="false">แอดมิน</button></div></nav>
+<nav><div class="row r3"><button id="nW" aria-pressed="true">ชั่งขาย</button><button id="nS" aria-pressed="false">สถิติ</button><button id="nA" aria-pressed="false">ตั้งค่า</button></div></nav>
 <script>
 const $=i=>document.getElementById(i),KEY='yang-v1';
 const f=(n,d=2)=>Number(n).toLocaleString('th-TH',{maximumFractionDigits:d});
@@ -147,7 +144,8 @@ const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({st,D,cfg}));noStore=false}catch(e){noStore=true}return !noStore};
 const c=read();if(c&&c.st&&c.D){st=c.st;D=c.D;cfg=c.cfg||cfg;st.queue=st.queue||[]}
 if(!cfg.k)cfg.u=APP;
-const isA=()=>!!cfg.k;
+// รุ่น 9 ขึ้นไป ทุกคนที่มีลิงก์ทำได้เท่ากัน
+const isA=()=>!!cfg.k||D.ver>=9;
 const setD=r=>{D=r;if(st.fd&&isA())D.farms=st.farms};
 const F=()=>D.farms.find(x=>x.id===st.farm)||D.farms[0];
 // ร่างที่ยังไม่ได้ชั่ง ใช้วันที่ปัจจุบันเสมอ เว้นแต่เลือกวันเอง (ds)
@@ -246,13 +244,13 @@ $('bDone').onclick=()=>{const d=dr(),fm=F(),kg=sum(d),p=+d.price;
 $('bBack').onclick=()=>{if(!busy)change()};
 
 async function call(fn,arg){
-  if(!cfg.u)throw Object.assign(new Error('ยังไม่ได้เชื่อมต่อชีท ตั้งค่าที่หน้าแอดมิน'),{app:1});
+  if(!cfg.u)throw Object.assign(new Error('ยังไม่ได้เชื่อมต่อชีท เปิดเว็บใหม่อีกครั้ง'),{app:1});
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),60000);
   try{
     const r=await fetch(cfg.u,{method:'POST',body:JSON.stringify({key:cfg.k,fn,arg}),signal:ac.signal});
     const x=await r.text();let j;
     try{j=JSON.parse(x)}catch(e){throw Object.assign(new Error('ปลายทางตอบกลับไม่ถูกต้อง ตรวจ URL และสิทธิ์เว็บแอป'),{bad:1})}
-    if(j.e&&!cfg.k&&j.e.startsWith('รหัสเชื่อมต่อ'))j.e='แอดมินต้องอัปเดต Code.gs ก่อน จึงจะส่งจากลิงก์ได้';
+    if(j.e&&!cfg.k&&j.e.startsWith('รหัสเชื่อมต่อ'))j.e='เจ้าของต้องอัปเดต Code.gs ก่อน';
     if(j.e)throw Object.assign(new Error(j.e),{app:1});
     return j.v;
   }catch(e){if(!e.app&&!e.bad)e=new Error('ยังไม่มีสัญญาณพอ');throw e}
@@ -295,21 +293,12 @@ $('syB').onclick=sync;
 addEventListener('online',()=>{sync();load()});addEventListener('offline',bar);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 setInterval(()=>{if(st.queue.length||st.fd||Object.keys(st.pd||{}).length)sync()},60000);
-$('cB').onclick=async()=>{const k=$('cK').value.trim();
-  if(!k){$('cM').textContent='ใส่รหัสเชื่อมต่อก่อน';return}
-  const old=cfg;cfg={u:APP,k};$('cM').textContent='กำลังตรวจรหัส…';
-  try{setD(await call('getData'));$('cM').textContent='';$('cK').value='';keep();draw();stat();sync()}catch(e){cfg=old;$('cM').textContent=e.message}stat();bar()};
-
 const bySe=d=>{const[y,m]=d.split('-').map(Number);return(m>=5?y:y-1)+543};
 const yearOf=s=>s.season||bySe(s.date);
-function admin(){const on=isA();$('aS').textContent=on?'เครื่องนี้เป็นแอดมิน ดูและแก้ยอดได้':'คนที่มีลิงก์เว็บชั่ง ส่งยอด และดูสถิติได้เลย ส่วนการแก้ไขต้องใส่รหัสแอดมิน';
-  $('aL').hidden=on;$('aL').href=APP;$('aO').hidden=!on;$('fC').hidden=!on;$('aD').hidden=on;
-}
-$('aO').onclick=()=>{if(st.queue.length||st.fd||Object.keys(st.pd||{}).length){$('cM').textContent='ยังมีรายการรอส่ง ส่งให้ครบก่อน';return}
-  ask('ออกจากระบบเครื่องนี้?','ยอดขายในชีทไม่หาย แต่เครื่องนี้จะแก้ไขไม่ได้จนกว่าจะใส่รหัสใหม่','ไม่ออก','ออกจากระบบ',()=>{cfg={u:APP,k:''};D={ver:0,farms:D.farms,points:D.points,sales:null,url:''};ei=open=null;$('cK').value='';$('cM').textContent='';keep();draw();load();bar()})};
+function admin(){const on=isA();$('fC').hidden=!on;$('aC').hidden=!D.url;if(!on)$('cM').textContent='';}
 async function join(){if(!location.hash.startsWith('#j='))return;let j;
   try{j=JSON.parse(atob(location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/')))}catch(e){}
-  history.replaceState(null,'',location.pathname);view('A');
+  history.replaceState(null,'',location.pathname);view('S');
   if(!j||!/^[\w-]{4,80}$/.test(j.k)){$('cM').textContent='ลิงก์เข้าสู่ระบบไม่ถูกต้อง ลองใหม่อีกครั้ง';return}
   const old=cfg;cfg={u:APP,k:j.k};$('cM').textContent='กำลังเชื่อมต่อ…';
   try{setD(await call('getData'));$('cM').textContent='';keep();draw();sync()}catch(e){cfg=old;$('cM').textContent=e.message}stat();bar()}
@@ -317,7 +306,7 @@ function stat(msg){farmsUI();admin();
   $('sFarm').innerHTML=[{id:0,name:'รวม'},...D.farms].map(x=>`<button data-s="${x.id}" aria-pressed="${x.id===sf}">${esc(x.name)}</button>`).join('');
   $('mMine').setAttribute('aria-pressed',mine);$('mAll').setAttribute('aria-pressed',!mine);
   if(D.url&&isA())$('sheet').href=D.url;$('sheet').hidden=!D.url||!isA();
-  if(!D.sales||!isA()&&!(D.ver>=8)){$('stat').innerHTML=`<div class="card">${esc(msg||(!isA()&&D.ver?'แอดมินต้องอัปเดต Code.gs ก่อน จึงจะดูสถิติจากลิงก์ได้':'กำลังโหลดข้อมูล…'))}</div>`;return}
+  if(!D.sales||!isA()&&!(D.ver>=8)){$('stat').innerHTML=`<div class="card">${esc(msg||(!isA()&&D.ver?'เจ้าของต้องอัปเดต Code.gs ก่อน จึงจะดูสถิติได้':'กำลังโหลดข้อมูล…'))}</div>`;return}
   const val=s=>mine?s.mine:s.total,Y={};
   allSales().filter(s=>!sf||s.farm===sf).forEach(s=>(Y[yearOf(s)]=Y[yearOf(s)]||[]).push(s));
   const T=Object.keys(Y).sort((a,b)=>b-a).map(y=>{const a=Y[y],w=a.filter(s=>s.kg);const kg=w.reduce((t,s)=>t+s.kg,0);
