@@ -132,7 +132,9 @@ const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({st,D,cfg}));noStore
 const c=read();if(c&&c.st&&c.D){st=c.st;D=c.D;cfg=c.cfg||cfg;st.queue=st.queue||[]}
 const setD=r=>{D=r;if(st.fd)D.farms=st.farms};
 const F=()=>D.farms.find(x=>x.id===st.farm)||D.farms[0];
-const dr=()=>st.drafts[F().id]||(st.drafts[F().id]={id:uid(),date:today(),price:'',items:[]});
+// ร่างที่ยังไม่ได้ชั่ง ใช้วันที่ปัจจุบันเสมอ เว้นแต่เลือกวันเอง (ds)
+const dr=()=>{const i=F().id,d=st.drafts[i]||(st.drafts[i]={id:uid(),date:today(),price:'',items:[]});if(!d.items.length&&!d.ds)d.date=today();return d};
+Object.values(st.drafts).forEach(d=>{if(!d.items.length)delete d.ds});
 const sum=d=>r2(d.items.reduce((a,x)=>a+x.w-x.t,0));
 
 const per=items=>{const m=new Map();items.forEach(x=>{const n=x.n||'',a=m.get(n)||[n,0,0];a[1]++;a[2]=r2(a[2]+x.w-x.t);m.set(n,a)});return[...m.values()]};
@@ -202,7 +204,7 @@ $('bTare').onclick=()=>add(+$('w').value,F().tare);
 $('bBare').onclick=()=>add(+$('w').value,0);
 $('w').oninput=()=>$('msg').textContent='';
 $('price').oninput=()=>{if(busy)return;dr().price=$('price').value;change()};
-$('date').onchange=()=>{if(busy)return;dr().date=$('date').value||today();change()};
+$('date').onchange=()=>{if(busy)return;const d=dr();d.ds=1;d.date=$('date').value||today();change()};
 $('farms').onclick=e=>{const b=e.target.closest('[data-f]');if(b&&!busy){st.farm=+b.dataset.f;form(false);$('price').blur();$('w').value='';$('saved').hidden=true;change()}};
 $('list').onclick=e=>{const k=e.target.closest('[data-b]');if(k){const i=+k.dataset.b;pk=pk===i?null:i;draw();return}const b=e.target.closest('[data-x]');if(!b||busy)return;const d=dr();d.items.splice(+b.dataset.x,1);change()};
 $('bDone').onclick=()=>{const d=dr(),fm=F(),kg=sum(d),p=+d.price;
