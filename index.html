@@ -48,7 +48,7 @@ nav .row{max-width:536px;margin:auto}
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 th{font-weight:400;color:var(--sub);text-align:right;padding:0 0 4px 6px}td{text-align:right;padding:5px 0 5px 6px;border-top:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal;overflow-wrap:anywhere}td:last-child{font-weight:700}tr.on td{background:var(--soft)}tfoot td{border-top:2px solid var(--green);font-weight:700}
-.bh{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin:12px 0 4px}.bh:first-child{margin-top:0}
+.bh{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin:12px 0 4px}
 .bks{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px 2px}
 .bks button{min-height:0;border:0;background:none;padding:2px 0;border-radius:6px}
 .bks svg{display:block;width:100%;height:auto}.bks button[aria-pressed=true]{background:#ffd98a}
@@ -82,14 +82,12 @@ summary{cursor:pointer;padding:10px 0;color:var(--sub);font-size:15px}
   <div class="card" id="wks" hidden></div>
   <div class="card" id="listCard"><div id="list"></div></div>
   <div class="card">
-    <div class="s" style="margin-bottom:6px">แตะเลือกจุดก่อนชั่ง</div>
-    <div class="row" id="pts"></div>
-    <div id="pF" hidden style="margin-top:10px"><label for="pN" id="pL"></label><input id="pN" maxlength="40" autocomplete="off">
+    <label for="ptS">จุดชั่ง</label>
+    <div style="display:flex;gap:8px;margin-bottom:10px"><select id="ptS" style="flex:1;height:54px;font-size:19px;font-weight:600"></select><button id="ptE" style="flex:none">แก้ / เพิ่ม</button></div>
+    <div id="pF" hidden style="margin-bottom:12px"><label for="pN" id="pL"></label><input id="pN" maxlength="40" autocomplete="off">
       <div class="row" style="margin-top:8px"><button id="pS" class="main">บันทึกชื่อ</button><button id="pA">+ เพิ่มจุดใหม่</button>
       <button id="pD" style="color:var(--red)">ลบจุดนี้</button><button id="pX">ปิด</button></div>
       <div class="msg" id="pM" role="alert"></div></div>
-  </div>
-  <div class="card">
     <button class="main huge" id="bFull"></button>
     <div style="margin-top:14px"><label for="w">น้ำหนักอื่น ตามที่ตาชั่งบอก (กก.)</label><input id="w" type="number" inputmode="decimal" min="0" step="0.1"></div>
     <div class="msg" id="msg" role="alert"></div>
@@ -111,6 +109,12 @@ summary{cursor:pointer;padding:10px 0;color:var(--sub);font-size:15px}
   <div id="stat"></div>
 </section>
 <section id="vAdmin" hidden>
+  <div class="card" id="oC" hidden><b>เจ้าของ</b>
+    <div id="oI"><div style="margin:8px 0"><label for="cK">รหัสเชื่อมต่อ</label><input id="cK" type="password" autocomplete="off"></div>
+      <button id="cB" class="main">เข้าสู่ระบบ</button></div>
+    <div id="oO"><div id="oS" style="margin:4px 0 10px"></div><button id="oL" style="width:100%"></button>
+      <button id="aO" style="width:100%;margin-top:8px">ออกจากระบบเครื่องนี้</button></div>
+    <div class="msg" id="oM" role="status"></div></div>
   <div class="card" id="aC"><b>ข้อมูลในชีท</b><div class="msg" id="cM" role="status" style="min-height:0"></div>
     <p class="s" style="margin:6px 0 0"><a id="sheet" target="_blank" rel="noopener" style="color:var(--green)">เปิดชีทข้อมูล</a></p></div>
   <div class="card" id="fC"><b>สวนของเรา</b><div id="fL"></div>
@@ -149,8 +153,8 @@ const isA=()=>!!cfg.k||D.ver>=9;
 const setD=r=>{D=r;if(st.fd&&isA())D.farms=st.farms};
 const F=()=>D.farms.find(x=>x.id===st.farm)||D.farms[0];
 // ร่างที่ยังไม่ได้ชั่ง ใช้วันที่ปัจจุบันเสมอ เว้นแต่เลือกวันเอง (ds)
-const dr=()=>{const i=F().id,d=st.drafts[i]||(st.drafts[i]={id:uid(),date:today(),price:'',items:[]});if(!d.se)d.se=(st.se||{})[i]||'';if(!d.items.length&&!d.ds)d.date=today();return d};
-Object.values(st.drafts).forEach(d=>{if(!d.items.length)delete d.ds});
+const dr=()=>{const i=F().id,d=st.drafts[i]||(st.drafts[i]={id:uid(),date:today(),price:'',items:[]});if(!d.items.length&&!d.ds)d.date=today();if(!d.se||!d.sm&&!d.rep)d.se=bySe(d.date);return d};
+Object.values(st.drafts).forEach(d=>{if(!d.items.length){delete d.ds;delete d.sm}});
 const sum=d=>r2(d.items.reduce((a,x)=>a+x.w-x.t,0));
 
 const per=items=>{const m=new Map();items.forEach(x=>{const n=x.n||'',a=m.get(n)||[n,0,0];a[1]++;a[2]=r2(a[2]+x.w-x.t);m.set(n,a)});return[...m.values()]};
@@ -164,13 +168,13 @@ function drawP(d,p){
   const c=sel(),by=per(d.items),names=[...new Set([...pts().map(x=>x.n),...by.map(x=>x[0])])].filter(n=>n||by.some(x=>!x[0]));
   $('wks').hidden=!names.length;
   $('wks').innerHTML=table(names.map(n=>by.find(x=>x[0]===n)||[n,0,0]),p,c.n);
-  $('pts').innerHTML=pts().map(x=>{const g=d.items.filter(i=>i.p===x.p);return`<button class="pt" data-p="${x.p}" aria-pressed="${x.p===c.p}">${x.p} ${esc(x.n||'ยังไม่ใส่ชื่อ')}<span class="s">${g.length} ชั่ง · ${f(r2(g.reduce((t,i)=>t+i.w-i.t,0)))} กก.</span></button>`}).join('')+(isA()?'<button class="pt" data-ed="1">แก้ชื่อ / เพิ่มจุด</button>':'');
+  $('ptS').innerHTML=pts().map(x=>{return`<option value="${x.p}"${x.p===c.p?' selected':''}>จุด ${x.p} ${esc(x.n||'ยังไม่ใส่ชื่อ')}</option>`}).join('');
+  $('ptE').hidden=!isA();
   $('pL').textContent=`ชื่อลูกน้อง จุดที่ ${c.p}`;
 }
 const form=o=>{$('pF').hidden=!o;$('pM').textContent='';if(o)$('pN').value=sel().n};
-$('pts').onclick=e=>{const b=e.target.closest('[data-p]');mine_();
-  if(b){st.cur[F().id]=+b.dataset.p;if(!$('pF').hidden)form(true);change()}
-  else if(e.target.closest('[data-ed]'))form($('pF').hidden)};
+$('ptS').onchange=()=>{mine_();st.cur[F().id]=+$('ptS').value;if(!$('pF').hidden)form(true);change()};
+$('ptE').onclick=()=>{mine_();form($('pF').hidden)};
 $('pX').onclick=()=>form(false);
 $('pS').onclick=()=>{const c=sel(),n=$('pN').value.trim().replace(/^[=+\-@'\s]+/,'');
   setP(pts().map(x=>x.p===c.p?{p:x.p,n}:{...x}));dr().items.forEach(x=>{if(x.p===c.p)x.n=n});form(false);change();sync()};
@@ -185,7 +189,7 @@ const basket=(x,i)=>{const n=r2(x.w-x.t),t=f(n),full=x.t&&x.w===F().full,ink=ful
   const art=x.t?`<path d="M8 12C8 1 24 1 24 12" fill="none" stroke="#14532d" stroke-width="2.4"/><path d="M2 11h28l-3.5 17h-21z" fill="${full?'#2f7d4a':'#f3c766'}" stroke="#14532d" stroke-width="1.4"/><path d="M2 11h28v3H2.600z" fill="#14532d"/>`
     :'<path d="M3 28C1 17 8 11 16 11s15 6 13 17z" fill="#fffdf2" stroke="#7a6a3c" stroke-width="1.6"/>';
   return`<button data-b="${i}" aria-pressed="${pk===i}" aria-label="ครั้งที่ ${i+1} ${t} กก."><svg viewBox="0 0 32 30" aria-hidden="true">${art}<text x="16" y="25" fill="${ink}"${t.length>2?' textLength="20" lengthAdjust="spacingAndGlyphs"':''}>${t}</text></svg></button>`};
-const picked=d=>{const x=d.items[pk];return x?`<div class="li" id="pick"><span>จุด ${x.p} · ${x.t?`${f(x.w)} − ${f(x.t)} = ${f(r2(x.w-x.t))} กก.`:`${f(x.w)} กก. ไม่ใส่ตะกร้า`}</span><button data-x="${pk}">ลบใบนี้</button></div>`:'<div class="s" style="margin-top:8px">แตะตะกร้าเพื่อดูหรือลบ</div>'};
+const picked=d=>{const x=d.items[pk];return x?`<div class="li" id="pick"><span>จุด ${x.p} · ${x.t?`${f(x.w)} − ${f(x.t)} = ${f(r2(x.w-x.t))} กก.`:`${f(x.w)} กก. ไม่ใส่ตะกร้า`}</span><button data-x="${pk}">ลบใบนี้</button></div>`:''};
 
 const seOpt=v=>{const n=new Date().getFullYear()+543,o=[];for(let y=n+1;y>=2567;y--)o.push(y);if(v&&!o.includes(+v))o.push(+v);
   return(v?'':'<option value="">เลือกปี</option>')+o.map(y=>`<option value="${y}"${y===+v?' selected':''}>${y}</option>`).join('')};
@@ -208,8 +212,8 @@ function draw(){
   $('tBaht').textContent=p?f(tot)+' ฿':'รอราคา';
   $('tMine').textContent=p&&isA()?`ส่วนเรา ${f(r2(tot*fm.share))}`:'';
   $('listCard').hidden=!d.items.length;$('fin').hidden=!d.items.length;
-  const cp=sel().p,gs=[...new Set(d.items.map(x=>x.p))].sort((x,y)=>(y===cp)-(x===cp)||x-y);
-  $('list').innerHTML=gs.map(p=>{const a=d.items.map((x,i)=>[x,i]).filter(v=>v[0].p===p);
+  const last=p=>d.items.findLastIndex?d.items.findLastIndex(x=>x.p===p):d.items.map(x=>x.p).lastIndexOf(p),gs=[...new Set(d.items.map(x=>x.p))].sort((x,y)=>last(x)-last(y));
+  $('list').innerHTML='<div class="s">แตะตะกร้าเพื่อดูหรือลบ</div>'+gs.map(p=>{const a=d.items.map((x,i)=>[x,i]).filter(v=>v[0].p===p);
     return `<div class="bh"><b>จุด ${p} ${esc(a[a.length-1][0].n||'')}</b><span class="s">${a.length} ชั่ง · ${f(r2(a.reduce((t,v)=>t+v[0].w-v[0].t,0)))} กก.</span></div><div class="bks">${a.map(v=>basket(v[0],v[1])).join('')}</div>`}).join('')+picked(d);
 }
 function change(){pk=null;$('review').hidden=true;$('bDone').hidden=false;$('msg').textContent=$('msg2').textContent='';keep();
@@ -227,13 +231,13 @@ $('bTare').onclick=()=>add(+$('w').value,F().tare);
 $('bBare').onclick=()=>add(+$('w').value,0);
 $('w').oninput=()=>$('msg').textContent='';
 $('price').oninput=()=>{if(busy)return;dr().price=$('price').value;change()};
-$('se').onchange=()=>{const y=+$('se').value;if(!y)return;const d=dr();d.se=y;if(!d.rep)(st.se=st.se||{})[F().id]=y;change()};
+$('se').onchange=()=>{const y=+$('se').value;if(!y)return;const d=dr();d.se=y;d.sm=1;change()};
 $('bReset').onclick=()=>{const d=dr(),i=F().id;if(!d.items.length)return;
   const go=()=>{(st.bin=st.bin||{})[i]=d;delete st.drafts[i];form(false);$('price').blur();change();scrollTo(0,0)};
   d.rep?ask('เลิกแก้รายการนี้?','ยอดเดิมในชีทจะยังเหมือนเดิม','แก้ต่อ','เลิกแก้',go)
     :ask(`ล้าง ${d.items.length} ชั่งของ${F().name}?`,`น้ำหนักรวม ${f(sum(d))} กก. ที่ยังไม่ได้กดจบการขายจะถูกล้าง`,'ไม่ล้าง เก็บไว้','ล้างทั้งหมด',go)};
 $('bUndo').onclick=()=>{const i=F().id;st.drafts[i]=st.bin[i];delete st.bin[i];change()};
-$('date').onchange=()=>{if(busy)return;const d=dr();d.ds=1;d.date=$('date').value||today();change()};
+$('date').onchange=()=>{if(busy)return;const d=dr();d.ds=1;delete d.sm;d.date=$('date').value||today();if(!d.rep)d.se=bySe(d.date);change()};
 $('farms').onclick=e=>{const b=e.target.closest('[data-f]');if(b&&!busy){st.farm=+b.dataset.f;form(false);$('price').blur();$('w').value='';$('saved').hidden=true;change()}};
 $('list').onclick=e=>{const k=e.target.closest('[data-b]');if(k){const i=+k.dataset.b;pk=pk===i?null:i;draw();return}const b=e.target.closest('[data-x]');if(!b||busy)return;const d=dr();d.items.splice(+b.dataset.x,1);change()};
 $('bDone').onclick=()=>{const d=dr(),fm=F(),kg=sum(d),p=+d.price;
@@ -295,7 +299,19 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 setInterval(()=>{if(st.queue.length||st.fd||Object.keys(st.pd||{}).length)sync()},60000);
 const bySe=d=>{const[y,m]=d.split('-').map(Number);return(m>=5?y:y-1)+543};
 const yearOf=s=>s.season||bySe(s.date);
-function admin(){const on=isA();$('fC').hidden=!on;$('aC').hidden=!D.url;if(!on)$('cM').textContent='';}
+let wantA=false;
+function admin(){$('fC').hidden=!isA();$('aC').hidden=!D.url;
+  const own=!!cfg.k;$('oC').hidden=!own&&!wantA;$('oI').hidden=own;$('oO').hidden=!own;if(!own)return;
+  const ok=D.ver>=10;$('oL').hidden=!ok;$('oS').textContent=!ok?'เครื่องนี้มีรหัสแล้ว อัปเดต Code.gs เพื่อใช้ปุ่มเปิดปิดลิงก์':D.locked?'ตอนนี้ปิดลิงก์อยู่ คนอื่นดูและแก้ไม่ได้':'ตอนนี้เปิดอยู่ คนที่มีลิงก์ดูและแก้ได้ทุกอย่าง';
+  $('oL').textContent=D.locked?'เปิดให้คนมีลิงก์ใช้ต่อ':'ปิดไม่ให้คนมีลิงก์ใช้';$('oL').style.color=D.locked?'var(--green)':'var(--red)'}
+$('oL').onclick=()=>{const on=!D.locked,go=async()=>{$('oM').textContent='กำลังบันทึก…';try{setD(await call('setLock',on));keep();$('oM').textContent=''}catch(e){$('oM').textContent=e.message}stat();draw()};
+  on?ask('ปิดไม่ให้คนมีลิงก์ใช้?','เครื่องอื่นจะโหลดและแก้ข้อมูลไม่ได้จนกว่าคุณจะเปิดใหม่ เครื่องนี้ยังใช้ได้','ไม่ปิด','ปิดลิงก์',go):go()};
+$('aO').onclick=()=>ask('ออกจากระบบเครื่องนี้?','ข้อมูลในชีทไม่หาย ถ้าจะเข้าใหม่ต้องใส่รหัสอีกครั้ง','ไม่ออก','ออกจากระบบ',()=>{cfg={u:APP,k:''};delete D.owner;delete D.locked;wantA=true;$('oM').textContent='';keep();stat();draw();bar()});
+$('cB').onclick=async()=>{const k=$('cK').value.trim();if(!k){$('oM').textContent='ใส่รหัสก่อน';return}
+  const old=cfg;cfg={u:APP,k};$('oM').textContent='กำลังตรวจรหัส…';
+  try{const r=await call('getData');if(!r.owner)throw new Error(r.ver>=10?'รหัสไม่ถูกต้อง':'ต้องอัปเดต Code.gs เป็นรุ่นล่าสุดก่อน');setD(r);keep();$('cK').value='';$('oM').textContent='';draw();sync()}catch(e){cfg=old;$('oM').textContent=e.message}stat();bar()};
+const adminHash=()=>{if(location.hash==='#admin'){wantA=true;view('A')}};
+addEventListener('hashchange',adminHash);
 async function join(){if(!location.hash.startsWith('#j='))return;let j;
   try{j=JSON.parse(atob(location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/')))}catch(e){}
   history.replaceState(null,'',location.pathname);view('S');
@@ -365,10 +381,10 @@ $('nA').onclick=()=>view('A');
 $('nW').onclick=()=>view('W');$('nS').onclick=()=>view('S');
 function edit(id){const q=st.queue.find(x=>x.id===id);if(!q||q.tried)return stat();
   const o=st.drafts[q.farm];if(o&&o.items.length)return stat('สวนนี้มีรายการที่ชั่งค้างอยู่ จบรายการนั้นก่อนจึงแก้รายการเก่าได้');
-  st.drafts[q.farm]={id:q.id,date:q.date,ds:1,se:q.season,rep:q.rep,was:q.was,price:String(q.price),items:q.items};
+  st.drafts[q.farm]={id:q.id,date:q.date,ds:1,sm:1,se:q.season,rep:q.rep,was:q.was,price:String(q.price),items:q.items};
   st.queue=st.queue.filter(x=>x.id!==id);st.farm=q.farm;$('saved').hidden=true;change();bar();view('W')}
 function load(){stat();if(!cfg.u||!navigator.onLine)return;call('getData').then(r=>{setD(r);keep();draw();if(!ei)stat()},e=>ei||stat('แสดงข้อมูลล่าสุดที่มีในเครื่อง: '+e.message))}
-draw();bar();load();sync();join();
+draw();bar();load();sync();join();adminHash();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 </script>
