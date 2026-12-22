@@ -54,6 +54,14 @@ th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal;
 .bks svg{display:block;width:100%;height:auto}.bks button[aria-pressed=true]{background:#ffd98a}
 .bks text{font:700 12px system-ui,sans-serif;text-anchor:middle}
 #pick{border:0;border-top:1px solid var(--line);margin-top:10px;padding-top:6px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;font-size:17px;padding:0 10px;line-height:48px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.row>div{min-width:0}select{min-width:0;font-size:17px}
+#vAdmin{padding-top:env(safe-area-inset-top)}
+dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,420px);color:var(--ink);background:#fff}dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog p{margin:6px 0 16px}.bad{background:var(--red);border-color:var(--red);color:#fff;width:100%}
+.ed{border:2px solid var(--green);border-radius:10px;padding:12px;margin:6px 0 10px}
+summary{cursor:pointer;padding:10px 0;color:var(--sub);font-size:15px}
 </style>
 </head>
 <body>
@@ -65,10 +73,12 @@ th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal;
 <div id="sync"><span id="syT" role="status"></span><button id="syB">ส่งตอนนี้</button></div>
 <section id="vWeigh">
   <div class="row" id="farms"></div>
+  <div class="card ok" id="edN" role="status" hidden></div>
   <div class="card"><div class="row">
-    <div><label for="date">วันที่ขาย</label><input id="date" type="date" style="font-size:17px;padding:0 6px"></div>
-    <div><label for="price">ราคา (บาท/กก.)</label><input id="price" type="number" inputmode="decimal" min="0" step="0.01"></div>
-  </div></div>
+    <div><label for="se">ปีกรีด</label><select id="se"></select></div>
+    <div><label for="date">วันที่ขาย</label><input id="date" type="date"></div></div>
+    <div style="margin-top:10px"><label for="price">ราคา (บาท/กก.)</label><input id="price" type="number" inputmode="decimal" min="0" step="0.01"></div>
+  </div>
   <div class="card" id="wks" hidden></div>
   <div class="card" id="listCard"><div id="list"></div></div>
   <div class="card">
@@ -92,14 +102,25 @@ th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal;
     <div class="msg" id="msg2" role="alert"></div>
   </div>
   <div class="card ok" id="saved" role="status" hidden></div>
+  <button id="bReset" style="width:100%;margin-top:18px;color:var(--red)"></button>
+  <button id="bUndo" style="width:100%;margin-top:18px" hidden>เอารายการที่ล้างกลับมา</button>
 </section>
 <section id="vStat" hidden>
   <div class="row r3" id="sFarm"></div>
-  <div class="row" style="margin-top:8px"><button id="ySeason">ปีกรีด (พ.ค.–เม.ย.)</button><button id="yCal">ปีปฏิทิน</button></div>
+  <div class="row" style="margin-top:8px"><button id="ySeason">ปีกรีด</button><button id="yCal">ปีปฏิทิน</button></div>
   <div class="row" style="margin-top:8px"><button id="mMine">ส่วนของเรา</button><button id="mAll">เงินรวมทั้งหมด</button></div>
   <div id="stat"></div>
+</section>
+<section id="vAdmin" hidden>
+  <div class="card"><b>แอดมิน</b><div id="aS" style="margin:4px 0 10px"></div>
+    <a id="aL" class="main" style="display:block;text-align:center;text-decoration:none;border-radius:10px;padding:12px" hidden>เข้าด้วยบัญชี Google</a>
+    <button id="aO" style="width:100%" hidden>ออกจากระบบเครื่องนี้</button>
   <p class="s"><a id="sheet" target="_blank" rel="noopener" style="color:var(--green)">เปิดชีทข้อมูล</a></p>
-  <div class="card"><b>สวนของเรา</b><div id="fL"></div>
+    <details id="aD"><summary>กรอก URL และรหัสเอง</summary>
+    <div style="margin-top:8px"><label for="cU">URL เว็บแอปจาก Apps Script</label><input id="cU" type="url" autocomplete="off" style="font-size:16px"></div>
+    <div style="margin:8px 0"><label for="cK">รหัสเชื่อมต่อ</label><input id="cK" type="password" autocomplete="off" style="font-size:16px"></div>
+    <button id="cB" style="width:100%">บันทึกและทดสอบ</button></details><div class="msg" id="cM" role="status"></div></div>
+  <div class="card" id="fC"><b>สวนของเรา</b><div id="fL"></div>
     <button id="fA" style="width:100%;margin-top:8px">+ เพิ่มสวน</button>
     <div id="fF" hidden style="margin-top:12px">
       <label for="fN">ชื่อสวน</label><input id="fN" maxlength="40" autocomplete="off">
@@ -109,31 +130,30 @@ th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal;
       <div class="msg" id="fM" role="alert"></div>
       <div class="row"><button id="fX">ปิด</button><button class="main" id="fO">บันทึกสวน</button></div>
       <button id="fD" style="width:100%;margin-top:8px;color:var(--red)">ลบสวนนี้</button></div></div>
-  <div class="card"><b>เชื่อมต่อชีท</b>
-    <div style="margin-top:8px"><label for="cU">URL เว็บแอปจาก Apps Script</label><input id="cU" type="url" autocomplete="off" style="font-size:16px"></div>
-    <div style="margin:8px 0"><label for="cK">รหัสเชื่อมต่อ</label><input id="cK" type="password" autocomplete="off" style="font-size:16px"></div>
-    <button id="cB" style="width:100%">บันทึกและทดสอบ</button><div class="msg" id="cM" role="status"></div></div>
 </section>
 </main>
-<nav><div class="row"><button id="nW" aria-pressed="true">ชั่งขาย</button><button id="nS" aria-pressed="false">สถิติ</button></div></nav>
+<dialog id="dlg" aria-labelledby="dT"><b id="dT" style="font-size:20px"></b><p id="dP"></p><button id="dNo" class="main"></button><button id="dYes" class="bad" style="margin-top:14px"></button></dialog>
+<nav><div class="row r3"><button id="nW" aria-pressed="true">ชั่งขาย</button><button id="nS" aria-pressed="false">สถิติ</button><button id="nA" aria-pressed="false">แอดมิน</button></div></nav>
 <script>
 const $=i=>document.getElementById(i),KEY='yang-v1';
 const f=(n,d=2)=>Number(n).toLocaleString('th-TH',{maximumFractionDigits:d});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const thd=s=>{const[y,m,d]=s.split('-');return +d+'/'+ +m+'/'+(+y+543)};
+// URL เว็บแอป (ไม่ใช่ความลับ) ใส่แล้วเครื่องใหม่จะมีปุ่มเข้าด้วยบัญชี Google
+const APP='';
 const uid=()=>'s'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
 const r2=n=>Math.round(n*100)/100;
 let D={farms:[{id:1,name:'สวน 1',share:.5,full:60,tare:3},{id:2,name:'สวน 2',share:.25,full:60,tare:3}],sales:null,url:''};
 let st={farm:1,drafts:{},queue:[]},cfg={u:'',k:''},busy=false,noStore=false,syncing=false,syErr='';
-let sf=0,cal=false,mine=true,open=null,armed=null;
+let sf=0,cal=false,mine=true,open=null,ei=null,eMsg='';
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({st,D,cfg}));noStore=false}catch(e){noStore=true}return !noStore};
 const c=read();if(c&&c.st&&c.D){st=c.st;D=c.D;cfg=c.cfg||cfg;st.queue=st.queue||[]}
 const setD=r=>{D=r;if(st.fd)D.farms=st.farms};
 const F=()=>D.farms.find(x=>x.id===st.farm)||D.farms[0];
 // ร่างที่ยังไม่ได้ชั่ง ใช้วันที่ปัจจุบันเสมอ เว้นแต่เลือกวันเอง (ds)
-const dr=()=>{const i=F().id,d=st.drafts[i]||(st.drafts[i]={id:uid(),date:today(),price:'',items:[]});if(!d.items.length&&!d.ds)d.date=today();return d};
+const dr=()=>{const i=F().id,d=st.drafts[i]||(st.drafts[i]={id:uid(),date:today(),price:'',items:[]});if(!d.se)d.se=(st.se||{})[i]||'';if(!d.items.length&&!d.ds)d.date=today();return d};
 Object.values(st.drafts).forEach(d=>{if(!d.items.length)delete d.ds});
 const sum=d=>r2(d.items.reduce((a,x)=>a+x.w-x.t,0));
 
@@ -171,12 +191,19 @@ const basket=(x,i)=>{const n=r2(x.w-x.t),t=f(n),full=x.t&&x.w===F().full,ink=ful
   return`<button data-b="${i}" aria-pressed="${pk===i}" aria-label="ครั้งที่ ${i+1} ${t} กก."><svg viewBox="0 0 32 30" aria-hidden="true">${art}<text x="16" y="25" fill="${ink}"${t.length>2?' textLength="20" lengthAdjust="spacingAndGlyphs"':''}>${t}</text></svg></button>`};
 const picked=d=>{const x=d.items[pk];return x?`<div class="li" id="pick"><span>จุด ${x.p} · ${x.t?`${f(x.w)} − ${f(x.t)} = ${f(r2(x.w-x.t))} กก.`:`${f(x.w)} กก. ไม่ใส่ตะกร้า`}</span><button data-x="${pk}">ลบใบนี้</button></div>`:'<div class="s" style="margin-top:8px">แตะตะกร้าเพื่อดูหรือลบ</div>'};
 
+const seOpt=v=>{const n=new Date().getFullYear()+543,o=[];for(let y=n+1;y>=2567;y--)o.push(y);if(v&&!o.includes(+v))o.push(+v);
+  return(v?'':'<option value="">เลือกปี</option>')+o.map(y=>`<option value="${y}"${y===+v?' selected':''}>${y}</option>`).join('')};
+const ask=(t,p,no,yes,ok)=>{$('dT').textContent=t;$('dP').textContent=p;$('dNo').textContent=no;$('dYes').textContent=yes;
+  $('dNo').onclick=()=>$('dlg').close();$('dYes').onclick=()=>{$('dlg').close();ok()};$('dlg').showModal()};
 function draw(){
   const fm=F(),d=dr(),kg=sum(d),p=+d.price||0,tot=r2(kg*p);
   $('farms').innerHTML=D.farms.map(x=>{const n=(st.drafts[x.id]||{items:[]}).items.length;
     return `<button data-f="${x.id}" aria-pressed="${x.id===fm.id}">${esc(x.name)}${n?` · ${n} ครั้ง`:''}</button>`}).join('');
   if(document.activeElement!==$('price'))$('price').value=d.price;
-  $('date').value=d.date;
+  $('date').value=d.date;$('se').innerHTML=seOpt(d.se);
+  $('edN').hidden=!d.rep;$('edN').textContent=d.rep?`กำลังแก้รายการเดิมของวันที่ ${thd(d.was)} เสร็จแล้วกดจบการขาย`:'';
+  $('bReset').hidden=!d.items.length;$('bReset').textContent=d.rep?'เลิกแก้รายการนี้':'รีเซ็ตรายการที่ชั่งไว้';
+  $('bUndo').hidden=!!d.items.length||!(st.bin||{})[fm.id];
   drawP(d,p);const c=sel();
   $('bFull').innerHTML=`+ ตะกร้าเต็ม ${f(fm.full)}<br><span style="font-size:17px;font-weight:400">จุด ${c.p} ${esc(c.n)}</span>`;
   $('bTare').innerHTML=`ใส่ตะกร้า<br><span class="s">หัก ${f(fm.tare)} กก.</span>`;
@@ -195,7 +222,7 @@ function add(w,tare){
   if(busy)return;const d=dr();
   if(!(w>0)){$('msg').textContent='ใส่น้ำหนักก่อน';return}
   if(w<=tare){$('msg').textContent='น้ำหนักต้องมากกว่าตะกร้า';return}
-  $('saved').hidden=true;const c=sel();d.items.push({p:c.p,w:r2(w),t:tare,n:c.n});$('w').value='';
+  $('saved').hidden=true;const c=sel();d.items.push({p:c.p,w:r2(w),t:tare,n:c.n});if(st.bin)delete st.bin[F().id];$('w').value='';
   if(navigator.vibrate)navigator.vibrate(30);
   const y=$('bFull').getBoundingClientRect().top;change();scrollBy(0,$('bFull').getBoundingClientRect().top-y);
 }
@@ -204,17 +231,24 @@ $('bTare').onclick=()=>add(+$('w').value,F().tare);
 $('bBare').onclick=()=>add(+$('w').value,0);
 $('w').oninput=()=>$('msg').textContent='';
 $('price').oninput=()=>{if(busy)return;dr().price=$('price').value;change()};
+$('se').onchange=()=>{const y=+$('se').value;if(!y)return;const d=dr();d.se=y;if(!d.rep)(st.se=st.se||{})[F().id]=y;change()};
+$('bReset').onclick=()=>{const d=dr(),i=F().id;if(!d.items.length)return;
+  const go=()=>{(st.bin=st.bin||{})[i]=d;delete st.drafts[i];form(false);$('price').blur();change();scrollTo(0,0)};
+  d.rep?ask('เลิกแก้รายการนี้?','ยอดเดิมในชีทจะยังเหมือนเดิม','แก้ต่อ','เลิกแก้',go)
+    :ask(`ล้าง ${d.items.length} ชั่งของ${F().name}?`,`น้ำหนักรวม ${f(sum(d))} กก. ที่ยังไม่ได้กดจบการขายจะถูกล้าง`,'ไม่ล้าง เก็บไว้','ล้างทั้งหมด',go)};
+$('bUndo').onclick=()=>{const i=F().id;st.drafts[i]=st.bin[i];delete st.bin[i];change()};
 $('date').onchange=()=>{if(busy)return;const d=dr();d.ds=1;d.date=$('date').value||today();change()};
 $('farms').onclick=e=>{const b=e.target.closest('[data-f]');if(b&&!busy){st.farm=+b.dataset.f;form(false);$('price').blur();$('w').value='';$('saved').hidden=true;change()}};
 $('list').onclick=e=>{const k=e.target.closest('[data-b]');if(k){const i=+k.dataset.b;pk=pk===i?null:i;draw();return}const b=e.target.closest('[data-x]');if(!b||busy)return;const d=dr();d.items.splice(+b.dataset.x,1);change()};
 $('bDone').onclick=()=>{const d=dr(),fm=F(),kg=sum(d),p=+d.price;
+  if(!d.se){$('msg2').textContent='เลือกปีกรีดก่อนจบการขาย';$('se').focus();return}
   if(!(p>0)){$('msg2').textContent='ใส่ราคาก่อนจบการขาย';$('price').focus();return}
-  $('rvText').innerHTML=`<b>${esc(fm.name)} วันที่ ${thd(d.date)}</b><br>${f(kg)} กก. × ${f(p)} = ${f(r2(kg*p))} บาท<br>ส่วนของเรา ${f(r2(r2(kg*p)*fm.share))} บาท`+(d.items.some(x=>x.n)?`<div style="margin-top:10px">${table(per(d.items),p)}</div>`:'');
+  $('rvText').innerHTML=`<b>${esc(fm.name)} วันที่ ${thd(d.date)}</b><br>ปีกรีด ${d.se}<br>${f(kg)} กก. × ${f(p)} = ${f(r2(kg*p))} บาท<br>ส่วนของเรา ${f(r2(r2(kg*p)*fm.share))} บาท`+(d.items.some(x=>x.n)?`<div style="margin-top:10px">${table(per(d.items),p)}</div>`:'');
   $('review').hidden=false;$('bDone').hidden=true;$('msg2').textContent=''};
 $('bBack').onclick=()=>{if(!busy)change()};
 
 async function call(fn,arg){
-  if(!cfg.u||!cfg.k)throw Object.assign(new Error('ยังไม่ได้เชื่อมต่อชีท ตั้งค่าที่หน้าสถิติ'),{app:1});
+  if(!cfg.u||!cfg.k)throw Object.assign(new Error('ยังไม่ได้เชื่อมต่อชีท ตั้งค่าที่หน้าแอดมิน'),{app:1});
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),60000);
   try{
     const r=await fetch(cfg.u,{method:'POST',body:JSON.stringify({key:cfg.k,fn,arg}),signal:ac.signal});
@@ -226,10 +260,10 @@ async function call(fn,arg){
   finally{clearTimeout(t)}
 }
 const local=q=>{const fm=D.farms.find(x=>x.id===q.farm)||{share:0},kg=sum(q),total=r2(kg*q.price);
-  return{id:q.id,date:q.date,farm:q.farm,kg,price:q.price,total,mine:r2(total*fm.share),note:'',wait:1,workers:per(q.items)}};
-const allSales=()=>{const have=new Set((D.sales||[]).map(s=>s.id));return[...(D.sales||[]),...st.queue.filter(q=>!have.has(q.id)).map(local)]};
-$('bSave').onclick=()=>{const d=dr(),fm=F(),q={id:d.id,date:d.date,farm:fm.id,price:+d.price,items:d.items};
-  if(!(q.price>0)||!q.items.length)return;
+  return{id:q.id,date:q.date,farm:q.farm,kg,price:q.price,total,mine:r2(total*fm.share),note:'',season:q.season,wait:1,workers:per(q.items)}};
+const allSales=()=>{const w=new Set(st.queue.map(q=>q.id));return[...(D.sales||[]).filter(s=>!w.has(s.id)),...st.queue.map(local)]};
+$('bSave').onclick=()=>{const d=dr(),fm=F(),q={id:d.id,date:d.date,season:d.se,rep:d.rep,was:d.was,farm:fm.id,price:+d.price,items:d.items};
+  if(!(q.price>0)||!q.season||!q.items.length)return;
   st.queue.push(q);delete st.drafts[fm.id];
   if(!keep()){st.queue.pop();st.drafts[fm.id]=d;$('msg2').textContent='เครื่องนี้เก็บข้อมูลไม่ได้ ถ่ายรูปหน้าจอไว้ก่อน และอย่าปิดหน้านี้';return}
   const s=local(q);change();$('saved').hidden=false;
@@ -247,14 +281,15 @@ async function sync(){
   }catch(e){syErr=e.message;syncing=false;bar();return}
   for(const q of[...st.queue]){
     q.tried=1;keep();stat();
-    try{const r=await call('saveSale',{id:q.id,date:q.date,farm:q.farm,price:q.price,items:q.items});
+    try{if(!(D.ver>=6)&&(q.rep||q.season&&q.season!==bySe(q.date))){setD(await call('getData'));if(!(D.ver>=6))throw Object.assign(new Error('ต้องอัปเดต Code.gs เป็นรุ่นล่าสุดก่อน'),{app:1})}
+      const r=await call('saveSale',{id:q.id,date:q.date,season:q.season||bySe(q.date),replace:!!q.rep,farm:q.farm,price:q.price,items:q.items});
       setD(r.data);st.queue=st.queue.filter(x=>x.id!==q.id);keep();draw();stat();bar()}
     catch(e){syErr=e.message;if(!e.app)break}
   }
   syncing=false;bar();
 }
 function bar(){const n=st.queue.length;
-  $('syT').textContent=n?(syncing?`กำลังส่งเข้าชีท ${n} รายการ`:`รอส่งเข้าชีท ${n} รายการ`+(!navigator.onLine?' (ออฟไลน์)':syErr?' · '+syErr:'')):!cfg.u?'ยังไม่ได้เชื่อมต่อชีท ชั่งและเก็บในเครื่องได้ก่อน':navigator.onLine?'ส่งเข้าชีทครบแล้ว':'ออฟไลน์ ใช้งานได้ตามปกติ';
+  $('syT').textContent=n?(syncing?`กำลังส่งเข้าชีท ${n} รายการ`:`รอส่งเข้าชีท ${n} รายการ`+(!navigator.onLine?' (ออฟไลน์)':syErr?' · '+syErr:'')):!cfg.k?'ยังไม่ได้เข้าสู่ระบบ ชั่งและเก็บในเครื่องได้ก่อน':navigator.onLine?'ส่งเข้าชีทครบแล้ว':'ออฟไลน์ ใช้งานได้ตามปกติ';
   if(!n&&cfg.u&&(st.fd||Object.keys(st.pd||{}).length))$('syT').textContent='รอส่งการตั้งค่าเข้าชีท'+(syErr?' · '+syErr:'');
   $('syB').hidden=!n||syncing}
 $('syB').onclick=sync;
@@ -268,13 +303,26 @@ $('cB').onclick=async()=>{const u=$('cU').value.trim(),k=$('cK').value.trim();
   cfg={u,k};keep();$('cM').textContent='กำลังทดสอบ…';
   try{setD(await call('getData'));keep();draw();stat();$('cM').textContent='เชื่อมต่อสำเร็จ';sync()}catch(e){$('cM').textContent=e.message}bar()};
 
-const yearOf=s=>{const[y,m]=s.date.split('-').map(Number);return(cal||m>=5?y:y-1)+543};
-function stat(msg){farmsUI();
+const bySe=d=>{const[y,m]=d.split('-').map(Number);return(m>=5?y:y-1)+543};
+const yearOf=s=>cal?+s.date.slice(0,4)+543:s.season||bySe(s.date);
+function admin(){const on=!!(cfg.u&&cfg.k),ok=on&&!!D.sales;$('aS').textContent=ok?'เครื่องนี้เชื่อมต่อแล้ว ดูและแก้ยอดได้':on?'บันทึกการเชื่อมต่อแล้ว รอโหลดข้อมูล':'เครื่องนี้ยังไม่ได้เข้าสู่ระบบ ชั่งและเก็บในเครื่องได้ แต่ดูหรือแก้ยอดไม่ได้';
+  const u=cfg.u||APP;$('aL').hidden=on||!u;if(u)$('aL').href=u;$('aO').hidden=!on;$('fC').hidden=!on;$('aD').open=!on&&!APP}
+$('aO').onclick=()=>{if(st.queue.length||st.fd){$('cM').textContent='ยังมีรายการรอส่ง ส่งให้ครบก่อน';return}
+  ask('ออกจากระบบเครื่องนี้?','ยอดขายในชีทไม่หาย แต่เครื่องนี้จะดูยอดไม่ได้จนกว่าจะเข้าสู่ระบบใหม่','ไม่ออก','ออกจากระบบ',()=>{cfg={u:cfg.u,k:''};D={ver:0,farms:D.farms,points:D.points,sales:null,url:''};ei=open=null;$('cK').value='';$('cM').textContent='';keep();draw();stat();bar()})};
+const okU=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)||location.hostname==='localhost'&&/^http:\/\/localhost/.test(u);
+async function join(){if(!location.hash.startsWith('#j='))return;let j;
+  try{j=JSON.parse(atob(location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/')))}catch(e){}
+  history.replaceState(null,'',location.pathname);view('A');
+  if(!j||!/^[\w-]{4,80}$/.test(j.k)){$('cM').textContent='ลิงก์เข้าสู่ระบบไม่ถูกต้อง ลองใหม่อีกครั้ง';return}
+  const u=APP||cfg.u||j.u;if(!okU(u)||cfg.k&&j.u!==cfg.u&&u!==cfg.u){$('cM').textContent='URL ของเว็บแอปไม่ถูกต้อง กรอก URL เองด้านบน';$('aD').open=true;return}
+  cfg={u,k:j.k};keep();$('cU').value=u;$('cK').value=j.k;$('cM').textContent='กำลังเชื่อมต่อ…';
+  try{setD(await call('getData'));$('cM').textContent='เข้าสู่ระบบแล้ว';keep();draw();sync()}catch(e){$('cM').textContent=e.message}stat();bar()}
+function stat(msg){farmsUI();admin();
   $('sFarm').innerHTML=[{id:0,name:'รวม'},...D.farms].map(x=>`<button data-s="${x.id}" aria-pressed="${x.id===sf}">${esc(x.name)}</button>`).join('');
   $('ySeason').setAttribute('aria-pressed',!cal);$('yCal').setAttribute('aria-pressed',cal);
   $('mMine').setAttribute('aria-pressed',mine);$('mAll').setAttribute('aria-pressed',!mine);
   if(D.url)$('sheet').href=D.url;$('sheet').hidden=!D.url;
-  if(!D.sales&&!st.queue.length){$('stat').innerHTML=`<div class="card">${esc(msg||(cfg.u?'กำลังโหลดข้อมูล…':'ยังไม่มีข้อมูล เชื่อมต่อชีทด้านล่างก่อน'))}</div>`;return}
+  if(!D.sales&&!st.queue.length){$('stat').innerHTML=`<div class="card">${esc(msg||(cfg.k?'กำลังโหลดข้อมูล…':'เข้าสู่ระบบที่หน้าแอดมินก่อน จึงจะเห็นยอดขาย'))}</div>`;return}
   const val=s=>mine?s.mine:s.total,Y={};
   allSales().filter(s=>!sf||s.farm===sf).forEach(s=>(Y[yearOf(s)]=Y[yearOf(s)]||[]).push(s));
   const T=Object.keys(Y).sort((a,b)=>b-a).map(y=>{const a=Y[y],w=a.filter(s=>s.kg);const kg=w.reduce((t,s)=>t+s.kg,0);
@@ -283,8 +331,25 @@ function stat(msg){farmsUI();
   const A=T.reduce((a,t)=>({v:a.v+t.v,kg:a.kg+t.kg,n:a.n+t.n,g:a.g+t.avg*t.kg}),{v:0,kg:0,n:0,g:0});
   const all=T.length?`<div class="card" id="allY" style="border:2px solid var(--green)"><div class="s">รวมทุกปี (${T.length>1?T[T.length-1].y+'–'+T[0].y:T[0].y}) · ${mine?'ส่วนของเรา':'เงินรวมทั้งหมด'}</div><div class="num">${f(A.v,0)} บาท</div><div class="s" id="allS" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin-top:4px;white-space:nowrap"><span>${f(A.kg,1)} กก. · ขาย ${A.n} ครั้ง</span><span>เฉลี่ย ${f(A.kg?A.g/A.kg:0)} บาท/กก.</span></div></div>`:'';
   $('stat').innerHTML=(msg?`<div class="msg">${esc(msg)}</div>`:'')+all+(T.length?T.map(t=>`<button class="yr" data-y="${t.y}" aria-expanded="${open===t.y}"><b><span>ปี ${t.y}</span><span>${f(t.v,0)} บาท</span></b><div class="bar" style="width:${(t.v/mx*100).toFixed(1)}%;margin:6px 0"></div><span class="s"><span>${f(t.kg,1)} กก. · ขาย ${t.n} ครั้ง</span><span>เฉลี่ย ${f(t.avg)} บาท/กก.</span></span></button>`+
-    (open===t.y?`<div class="card" style="margin-top:4px">${t.a.sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<div class="li"><span>${thd(s.date)}${sf?'':' '+esc(nm(s.farm))}<br><span class="s">${s.kg?f(s.kg)+' กก. × '+f(s.price):esc(s.note)}</span></span><b>${f(val(s),0)}</b>${s.wait?(st.queue.some(q=>q.id===s.id&&!q.tried)?`<button data-e="${esc(s.id)}">แก้</button>`:'<span class="s">รอส่ง</span>'):`<button data-c="${esc(s.id)}">${armed===s.id?'กดยืนยัน':'ยกเลิก'}</button>`}</div>`+((s.workers||[]).some(x=>x[0])?table(s.workers,s.price):'')).join('')}</div>`:'')).join(''):'<div class="card">ยังไม่มียอดขาย</div>');
+    (open===t.y?`<div class="card" style="margin-top:4px">${t.a.sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<div class="li"><span>${thd(s.date)}${sf?'':' '+esc(nm(s.farm))}<br><span class="s">${s.kg?f(s.kg)+' กก. × '+f(s.price):esc(s.note)}</span></span><b>${f(val(s),0)}</b>${s.wait?(st.queue.some(q=>q.id===s.id&&!q.tried)?`<button data-e="${esc(s.id)}">แก้</button>`:'<span class="s">รอส่ง</span>'):`<button data-c="${esc(s.id)}" style="color:var(--green)">แก้ไข</button>`}</div>`+(ei===s.id?edForm(s):'')+((s.workers||[]).some(x=>x[0])?table(s.workers,s.price):'')).join('')}</div>`:'')).join(''):'<div class="card">ยังไม่มียอดขาย</div>');
 }
+const hasW=s=>(s.workers||[]).some(x=>x[0]);
+const edForm=s=>`<div class="ed"><div class="row"><div><label for="eS">ปีกรีด</label><select id="eS">${seOpt(s.season||bySe(s.date))}</select></div><div><label for="eD">วันที่ขาย</label><input id="eD" type="date" value="${s.date}"></div></div>
+<div class="row" style="margin-top:8px"><div><label for="eK">น้ำหนัก (กก.)</label><input id="eK" type="number" inputmode="decimal" step="0.1" value="${s.kg||''}"${hasW(s)?' readonly style="background:#eef1ec"':''}></div><div><label for="eP">ราคา (บาท/กก.)</label><input id="eP" type="number" inputmode="decimal" step="0.01" value="${s.price||''}"></div></div>
+<div class="s" id="eT" style="margin-top:6px"></div>${hasW(s)?'<button id="eW" style="width:100%;margin-top:8px">แก้น้ำหนักที่รายการชั่ง</button>':''}<div class="msg" id="eM" role="alert">${esc(eMsg)}</div>
+<div class="row"><button id="eX">ปิด</button><button class="main" id="eO">บันทึกการแก้ไข</button></div></div>`;
+$('stat').oninput=e=>{if(!/^e[KP]$/.test(e.target.id))return;const v=r2($('eK').value*$('eP').value);$('eT').textContent=v>0?`ยอดเงินใหม่ ${f(v)} บาท`:''};
+async function edClick(id){const s=(D.sales||[]).find(x=>x.id===ei);if(!s)return;const say=m=>{const x=$('eM');if(x)x.textContent=m};
+  if(id==='eX'){ei=null;stat();return}
+  const old=!(D.ver>=6);
+  if(old){say('กำลังตรวจรุ่น…');try{setD(await call('getData'));keep()}catch(e){return say(e.message)}if(!(D.ver>=6))return say('ต้องอัปเดต Code.gs เป็นรุ่นล่าสุดก่อน จึงจะแก้ไขได้')}
+  if(id==='eW'){const o=st.drafts[s.farm];if(o&&o.items.length)return say('สวนนี้มีรายการที่ชั่งค้างอยู่ จบหรือรีเซ็ตรายการนั้นก่อน');
+    say('กำลังเปิดรายการชั่ง…');try{const it=await call('getItems',s.id);if(!it.length)return say('ไม่พบรายการชั่ง');
+      st.drafts[s.farm]={id:s.id,date:s.date,was:s.date,ds:1,se:s.season,price:String(s.price),items:it,rep:1};st.farm=s.farm;ei=null;$('saved').hidden=true;change();stat();view('W')}catch(e){say(e.message)}return}
+  const a={id:s.id,season:+$('eS').value,date:$('eD').value,kg:+$('eK').value||0,price:+$('eP').value||0};
+  if(!a.date)return say('ใส่วันที่ขายก่อน');if((s.kg||a.kg||a.price)&&!(a.kg>0&&a.price>0))return say('ใส่น้ำหนักและราคาให้ครบ');
+  $('eO').textContent='กำลังบันทึก…';$('eO').disabled=true;
+  try{setD(await call('editSale',a));ei=null;keep();stat()}catch(e){say(e.message);const b=$('eO');if(b){b.disabled=false;b.textContent='บันทึกการแก้ไข'}}}
 let fe=null;
 const SH=[[1,'ทั้งหมด'],[.5,'หาร 2'],[1/3,'หาร 3'],[.25,'หาร 4']];
 const shN=v=>(SH.find(x=>Math.abs(x[0]-v)<.001)||[0,f(v*100)+'%'])[1];
@@ -307,18 +372,19 @@ $('fD').onclick=()=>{const i=fe.id;if(used(i))return;delete st.drafts[i];if(sf==
 $('sFarm').onclick=e=>{const b=e.target.closest('[data-s]');if(b){sf=+b.dataset.s;stat()}};
 $('ySeason').onclick=()=>{cal=false;open=null;stat()};$('yCal').onclick=()=>{cal=true;open=null;stat()};
 $('mMine').onclick=()=>{mine=true;stat()};$('mAll').onclick=()=>{mine=false;stat()};
-$('stat').onclick=e=>{const ed=e.target.closest('[data-e]');if(ed){edit(ed.dataset.e);return}const y=e.target.closest('[data-y]'),x=e.target.closest('[data-c]');
-  if(y){open=open===y.dataset.y?null:y.dataset.y;armed=null;stat()}
-  else if(x){const id=x.dataset.c;if(armed!==id){armed=id;stat();return}armed=null;x.textContent='รอสักครู่';
-    call('cancelSale',id).then(r=>{setD(r);keep();stat()},e=>stat('ยกเลิกไม่สำเร็จ: '+e.message))}};
-const view=w=>{$('vWeigh').hidden=!w;$('top').hidden=!w;$('vStat').hidden=w;$('nW').setAttribute('aria-pressed',w);$('nS').setAttribute('aria-pressed',!w);scrollTo(0,0);if(!w)load()};
-$('nW').onclick=()=>view(true);$('nS').onclick=()=>view(false);
+$('stat').onclick=e=>{const ed=e.target.closest('[data-e]');if(ed){edit(ed.dataset.e);return}
+  const y=e.target.closest('[data-y]'),x=e.target.closest('[data-c]'),b=e.target.closest('.ed button');
+  if(b)edClick(b.id);else if(y){open=open===y.dataset.y?null:y.dataset.y;ei=null;stat()}
+  else if(x){ei=ei===x.dataset.c?null:x.dataset.c;stat()}};
+const view=v=>{for(const[k,s]of[['W','vWeigh'],['S','vStat'],['A','vAdmin']]){$(s).hidden=k!==v;$('n'+k).setAttribute('aria-pressed',k===v)}$('top').hidden=v!=='W';scrollTo(0,0);if(v!=='W')load()};
+$('nA').onclick=()=>view('A');
+$('nW').onclick=()=>view('W');$('nS').onclick=()=>view('S');
 function edit(id){const q=st.queue.find(x=>x.id===id);if(!q||q.tried)return stat();
   const o=st.drafts[q.farm];if(o&&o.items.length)return stat('สวนนี้มีรายการที่ชั่งค้างอยู่ จบรายการนั้นก่อนจึงแก้รายการเก่าได้');
-  st.drafts[q.farm]={id:q.id,date:q.date,price:String(q.price),items:q.items};
-  st.queue=st.queue.filter(x=>x.id!==id);st.farm=q.farm;$('saved').hidden=true;change();bar();view(true)}
-function load(){stat();if(!cfg.u||!navigator.onLine)return;call('getData').then(r=>{setD(r);keep();draw();stat()},e=>stat('แสดงข้อมูลล่าสุดที่มีในเครื่อง: '+e.message))}
-draw();bar();load();sync();
+  st.drafts[q.farm]={id:q.id,date:q.date,ds:1,se:q.season,rep:q.rep,was:q.was,price:String(q.price),items:q.items};
+  st.queue=st.queue.filter(x=>x.id!==id);st.farm=q.farm;$('saved').hidden=true;change();bar();view('W')}
+function load(){stat();if(!cfg.u||!cfg.k||!navigator.onLine)return;call('getData').then(r=>{setD(r);keep();draw();if(!ei)stat()},e=>ei||stat('แสดงข้อมูลล่าสุดที่มีในเครื่อง: '+e.message))}
+draw();bar();load();sync();join();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 </script>
