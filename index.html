@@ -8,7 +8,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>ชั่งขายยาง</title>
 <link rel="manifest" href="manifest.webmanifest">
-<script>if(/iP(hone|ad|od)/.test(navigator.userAgent)&&location.hash.startsWith('#j='))document.querySelector('link[rel=manifest]').remove()</script>
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#f3f5ef;--card:#fff;--ink:#17231b;--sub:#55635a;--line:#d5dcd1;--green:#14532d;--soft:#e2eddf;--red:#a52a1d}
@@ -63,7 +62,6 @@ th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal;
   <div style="text-align:right"><div class="s" id="tMine"></div><div class="num" id="tBaht">–</div></div>
 </div></div>
 <main>
-<div class="card ok" id="join" role="status" style="margin:0 0 10px" hidden></div>
 <div id="sync"><span id="syT" role="status"></span><button id="syB">ส่งตอนนี้</button></div>
 <section id="vWeigh">
   <div class="row" id="farms"></div>
@@ -101,7 +99,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal;
   <div class="row" style="margin-top:8px"><button id="mMine">ส่วนของเรา</button><button id="mAll">เงินรวมทั้งหมด</button></div>
   <div id="stat"></div>
   <p class="s"><a id="sheet" target="_blank" rel="noopener" style="color:var(--green)">เปิดชีทข้อมูล</a></p>
-  <div class="card" id="fC"><b>สวนของเรา</b><div id="fL"></div>
+  <div class="card"><b>สวนของเรา</b><div id="fL"></div>
     <button id="fA" style="width:100%;margin-top:8px">+ เพิ่มสวน</button>
     <div id="fF" hidden style="margin-top:12px">
       <label for="fN">ชื่อสวน</label><input id="fN" maxlength="40" autocomplete="off">
@@ -111,13 +109,8 @@ th:first-child,td:first-child{text-align:left;padding-left:0;white-space:normal;
       <div class="msg" id="fM" role="alert"></div>
       <div class="row"><button id="fX">ปิด</button><button class="main" id="fO">บันทึกสวน</button></div>
       <button id="fD" style="width:100%;margin-top:8px;color:var(--red)">ลบสวนนี้</button></div></div>
-  <div class="card" id="iC" hidden><b>เชิญเครื่องอื่น</b>
-    <div class="s" style="margin:4px 0 8px">ส่งลิงก์ให้เขาเปิดครั้งเดียว ไม่ต้องกรอกรหัส</div>
-    <button id="iW" style="width:100%">คัดลอกลิงก์คนชั่ง<br><span class="s">ชั่งและส่งยอดได้ ไม่เห็นสถิติ</span></button>
-    <button id="iA" style="width:100%;margin-top:8px">คัดลอกลิงก์แอดมิน<br><span class="s">เห็นและแก้ได้ทุกอย่าง ใช้กับเครื่องของเราเอง</span></button>
-    <div id="iM" role="status" style="font-size:15px;margin-top:8px"></div><input id="iL" readonly hidden aria-label="ลิงก์เชิญ" style="font-size:14px"></div>
   <div class="card"><b>เชื่อมต่อชีท</b>
-    <div style="margin-top:8px"><label for="cU">URL เว็บแอป หรือวางลิงก์เชิญ</label><input id="cU" type="url" autocomplete="off" style="font-size:16px"></div>
+    <div style="margin-top:8px"><label for="cU">URL เว็บแอปจาก Apps Script</label><input id="cU" type="url" autocomplete="off" style="font-size:16px"></div>
     <div style="margin:8px 0"><label for="cK">รหัสเชื่อมต่อ</label><input id="cK" type="password" autocomplete="off" style="font-size:16px"></div>
     <button id="cB" style="width:100%">บันทึกและทดสอบ</button><div class="msg" id="cM" role="status"></div></div>
 </section>
@@ -188,7 +181,7 @@ function draw(){
   $('tInfo').textContent=`${fm.name} · ${d.items.length} ครั้ง`;
   $('tKg').textContent=f(kg)+' กก.';
   $('tBaht').textContent=p?f(tot)+' ฿':'รอราคา';
-  $('tMine').textContent=p&&D.role!=='weigh'?`ส่วนเรา ${f(r2(tot*fm.share))}`:'';
+  $('tMine').textContent=p?`ส่วนเรา ${f(r2(tot*fm.share))}`:'';
   $('listCard').hidden=!d.items.length;$('fin').hidden=!d.items.length;
   const cp=sel().p,gs=[...new Set(d.items.map(x=>x.p))].sort((x,y)=>(y===cp)-(x===cp)||x-y);
   $('list').innerHTML=gs.map(p=>{const a=d.items.map((x,i)=>[x,i]).filter(v=>v[0].p===p);
@@ -214,7 +207,7 @@ $('farms').onclick=e=>{const b=e.target.closest('[data-f]');if(b&&!busy){st.farm
 $('list').onclick=e=>{const k=e.target.closest('[data-b]');if(k){const i=+k.dataset.b;pk=pk===i?null:i;draw();return}const b=e.target.closest('[data-x]');if(!b||busy)return;const d=dr();d.items.splice(+b.dataset.x,1);change()};
 $('bDone').onclick=()=>{const d=dr(),fm=F(),kg=sum(d),p=+d.price;
   if(!(p>0)){$('msg2').textContent='ใส่ราคาก่อนจบการขาย';$('price').focus();return}
-  $('rvText').innerHTML=`<b>${esc(fm.name)} วันที่ ${thd(d.date)}</b><br>${f(kg)} กก. × ${f(p)} = ${f(r2(kg*p))} บาท`+(D.role==='weigh'?'':`<br>ส่วนของเรา ${f(r2(r2(kg*p)*fm.share))} บาท`)+(d.items.some(x=>x.n)?`<div style="margin-top:10px">${table(per(d.items),p)}</div>`:'');
+  $('rvText').innerHTML=`<b>${esc(fm.name)} วันที่ ${thd(d.date)}</b><br>${f(kg)} กก. × ${f(p)} = ${f(r2(kg*p))} บาท<br>ส่วนของเรา ${f(r2(r2(kg*p)*fm.share))} บาท`+(d.items.some(x=>x.n)?`<div style="margin-top:10px">${table(per(d.items),p)}</div>`:'');
   $('review').hidden=false;$('bDone').hidden=true;$('msg2').textContent=''};
 $('bBack').onclick=()=>{if(!busy)change()};
 
@@ -266,40 +259,15 @@ $('syB').onclick=sync;
 addEventListener('online',()=>{sync();load()});addEventListener('offline',bar);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 setInterval(()=>{if(st.queue.length||st.fd||Object.keys(st.pd||{}).length)sync()},60000);
-const URLOK=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-const okU=u=>URLOK.test(u)||/^http:\/\/localhost/.test(u)&&location.hostname==='localhost';
-const enc=o=>btoa(JSON.stringify(o)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const dec=s=>{try{const o=JSON.parse(atob(s.split('#j=')[1].replace(/-/g,'+').replace(/_/g,'/')));return okU(o.u)&&/^[\w-]{4,80}$/.test(o.k)?{u:o.u,k:o.k}:null}catch(e){return null}};
-// openExternalBrowser ทำให้ LINE เปิดในเบราว์เซอร์จริง
-const invite=k=>location.origin+location.pathname+'?openExternalBrowser=1#j='+enc({u:cfg.u,k});
-const copyInv=(k,t)=>{const s=invite(k),bad=()=>{$('iL').hidden=false;$('iL').value=s;$('iL').select();$('iM').textContent='คัดลอกอัตโนมัติไม่ได้ กดค้างที่ลิงก์เพื่อคัดลอก'};
-  $('iL').hidden=true;try{navigator.clipboard.writeText(s).then(()=>$('iM').textContent=t,bad)}catch(e){bad()}};
-$('iW').onclick=()=>copyInv(D.weighKey,'คัดลอกลิงก์คนชั่งแล้ว ส่งให้เขาได้เลย');
-$('iA').onclick=()=>copyInv(cfg.k,'คัดลอกลิงก์แอดมินแล้ว อย่าส่งให้คนอื่น เพราะเห็นยอดเงินทั้งหมด');
-const say=t=>{$('join').hidden=false;$('join').textContent=t};
-async function join(){
-  if(!location.hash.startsWith('#j='))return;
-  const j=dec(location.hash),ios=/iP(hone|ad|od)/.test(navigator.userAgent)&&!navigator.standalone;
-  if(!ios)history.replaceState(null,'',location.pathname);
-  if(!j){say('ลิงก์เชิญไม่ถูกต้อง ขอลิงก์ใหม่จากแอดมิน');return}
-  if(cfg.k===j.k&&cfg.u===j.u)return;
-  if(cfg.k&&(cfg.u!==j.u||D.role!=='weigh')){say('เครื่องนี้เชื่อมต่ออยู่แล้ว จึงไม่เปลี่ยนตามลิงก์เชิญ');return}
-  cfg=j;keep();$('cU').value=cfg.u;$('cK').value=cfg.k;say('กำลังเชื่อมต่อ…');
-  try{setD(await call('getData'));keep();draw();stat();say('เชื่อมต่อแล้ว เพิ่มเว็บนี้ลงหน้าจอหลัก แล้วใช้จากไอคอนได้เลย');sync()}
-  catch(e){say(e.app?e.message+' ขอลิงก์ใหม่จากแอดมิน':'จำลิงก์ไว้แล้ว จะเชื่อมต่อเองเมื่อมีสัญญาณ')}bar()}
 $('cU').value=cfg.u;$('cK').value=cfg.k;
-$('cB').onclick=async()=>{let u=$('cU').value.trim(),k=$('cK').value.trim();const j=u.includes('#j=')&&dec(u);
-  if(j){u=$('cU').value=j.u;k=$('cK').value=j.k}
-  if(!okU(u)){$('cM').textContent='URL ต้องขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้ายด้วย /exec หรือเป็นลิงก์เชิญ';return}
+$('cB').onclick=async()=>{const u=$('cU').value.trim(),k=$('cK').value.trim();
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)&&!/^http:\/\/localhost/.test(u)){$('cM').textContent='URL ต้องขึ้นต้นด้วย https://script.google.com/macros/s/ และลงท้ายด้วย /exec';return}
   if(!k){$('cM').textContent='ใส่รหัสเชื่อมต่อก่อน';return}
   cfg={u,k};keep();$('cM').textContent='กำลังทดสอบ…';
   try{setD(await call('getData'));keep();draw();stat();$('cM').textContent='เชื่อมต่อสำเร็จ';sync()}catch(e){$('cM').textContent=e.message}bar()};
 
 const yearOf=s=>{const[y,m]=s.date.split('-').map(Number);return(cal||m>=5?y:y-1)+543};
 function stat(msg){farmsUI();
-  const w=D.role==='weigh';for(const i of['sFarm','fC'])$(i).hidden=w;$('ySeason').parentNode.hidden=$('mMine').parentNode.hidden=w;
-  $('iC').hidden=!(D.role==='admin'&&D.weighKey&&cfg.k);
-  if(w){$('sheet').hidden=true;$('stat').innerHTML=`<div class="card">เครื่องนี้ตั้งไว้สำหรับคนชั่ง ดูสถิติได้จากเครื่องแอดมิน</div>${msg?`<div class="msg">${esc(msg)}</div>`:''}`+st.queue.map(local).map(s=>`<div class="card"><div class="li" style="border:0"><span>${thd(s.date)} ${esc((D.farms.find(x=>x.id===s.farm)||{name:''}).name)}<br><span class="s">${f(s.kg)} กก. รอส่ง</span></span>${st.queue.some(q=>q.id===s.id&&!q.tried)?`<button data-e="${esc(s.id)}">แก้</button>`:''}</div></div>`).join('');return}
   $('sFarm').innerHTML=[{id:0,name:'รวม'},...D.farms].map(x=>`<button data-s="${x.id}" aria-pressed="${x.id===sf}">${esc(x.name)}</button>`).join('');
   $('ySeason').setAttribute('aria-pressed',!cal);$('yCal').setAttribute('aria-pressed',cal);
   $('mMine').setAttribute('aria-pressed',mine);$('mAll').setAttribute('aria-pressed',!mine);
@@ -346,7 +314,7 @@ function edit(id){const q=st.queue.find(x=>x.id===id);if(!q||q.tried)return stat
   st.drafts[q.farm]={id:q.id,date:q.date,price:String(q.price),items:q.items};
   st.queue=st.queue.filter(x=>x.id!==id);st.farm=q.farm;$('saved').hidden=true;change();bar();view(true)}
 function load(){stat();if(!cfg.u||!navigator.onLine)return;call('getData').then(r=>{setD(r);keep();draw();stat()},e=>stat('แสดงข้อมูลล่าสุดที่มีในเครื่อง: '+e.message))}
-draw();bar();if(location.hash.startsWith('#j=')&&!cfg.k)stat();else{load();sync()}join();
+draw();bar();load();sync();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 </script>
