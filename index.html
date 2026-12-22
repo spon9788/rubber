@@ -115,8 +115,7 @@ summary{cursor:pointer;padding:10px 0;color:var(--sub);font-size:15px}
     <div id="oO"><div id="oS" style="margin:4px 0 10px"></div><button id="oL" style="width:100%"></button>
       <button id="aO" style="width:100%;margin-top:8px">ออกจากระบบเครื่องนี้</button></div>
     <div class="msg" id="oM" role="status"></div></div>
-  <div class="card" id="aC"><b>ข้อมูลในชีท</b><div class="msg" id="cM" role="status" style="min-height:0"></div>
-    <p class="s" style="margin:6px 0 0"><a id="sheet" target="_blank" rel="noopener" style="color:var(--green)">เปิดชีทข้อมูล</a></p></div>
+  <div class="msg" id="cM" role="status" style="min-height:0"></div>
   <div class="card" id="fC"><b>สวนของเรา</b><div id="fL"></div>
     <button id="fA" style="width:100%;margin-top:8px">+ เพิ่มสวน</button>
     <div id="fF" hidden style="margin-top:12px">
@@ -300,7 +299,7 @@ setInterval(()=>{if(st.queue.length||st.fd||Object.keys(st.pd||{}).length)sync()
 const bySe=d=>{const[y,m]=d.split('-').map(Number);return(m>=5?y:y-1)+543};
 const yearOf=s=>s.season||bySe(s.date);
 let wantA=false;
-function admin(){$('fC').hidden=!isA();$('aC').hidden=!D.url;
+function admin(){$('fC').hidden=!isA();
   const own=!!cfg.k;$('oC').hidden=!own&&!wantA;$('oI').hidden=own;$('oO').hidden=!own;if(!own)return;
   const ok=D.ver>=10;$('oL').hidden=!ok;$('oS').textContent=!ok?'เครื่องนี้มีรหัสแล้ว อัปเดต Code.gs เพื่อใช้ปุ่มเปิดปิดลิงก์':D.locked?'ตอนนี้ปิดลิงก์อยู่ คนอื่นดูและแก้ไม่ได้':'ตอนนี้เปิดอยู่ คนที่มีลิงก์ดูและแก้ได้ทุกอย่าง';
   $('oL').textContent=D.locked?'เปิดให้คนมีลิงก์ใช้ต่อ':'ปิดไม่ให้คนมีลิงก์ใช้';$('oL').style.color=D.locked?'var(--green)':'var(--red)'}
@@ -321,7 +320,6 @@ async function join(){if(!location.hash.startsWith('#j='))return;let j;
 function stat(msg){farmsUI();admin();
   $('sFarm').innerHTML=[{id:0,name:'รวม'},...D.farms].map(x=>`<button data-s="${x.id}" aria-pressed="${x.id===sf}">${esc(x.name)}</button>`).join('');
   $('mMine').setAttribute('aria-pressed',mine);$('mAll').setAttribute('aria-pressed',!mine);
-  if(D.url&&isA())$('sheet').href=D.url;$('sheet').hidden=!D.url||!isA();
   if(!D.sales||!isA()&&!(D.ver>=8)){$('stat').innerHTML=`<div class="card">${esc(msg||(!isA()&&D.ver?'เจ้าของต้องอัปเดต Code.gs ก่อน จึงจะดูสถิติได้':'กำลังโหลดข้อมูล…'))}</div>`;return}
   const val=s=>mine?s.mine:s.total,Y={};
   allSales().filter(s=>!sf||s.farm===sf).forEach(s=>(Y[yearOf(s)]=Y[yearOf(s)]||[]).push(s));
