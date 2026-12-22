@@ -302,11 +302,11 @@ $('cB').onclick=async()=>{const k=$('cK').value.trim();
 
 const bySe=d=>{const[y,m]=d.split('-').map(Number);return(m>=5?y:y-1)+543};
 const yearOf=s=>s.season||bySe(s.date);
-function admin(){const on=isA();$('aS').textContent=on?'เครื่องนี้เป็นแอดมิน ดูและแก้ยอดได้':'คนที่มีลิงก์เว็บชั่งและส่งยอดได้เลย ส่วนการดูยอดและแก้ไขต้องใส่รหัสแอดมิน';
+function admin(){const on=isA();$('aS').textContent=on?'เครื่องนี้เป็นแอดมิน ดูและแก้ยอดได้':'คนที่มีลิงก์เว็บชั่ง ส่งยอด และดูสถิติได้เลย ส่วนการแก้ไขต้องใส่รหัสแอดมิน';
   $('aL').hidden=on;$('aL').href=APP;$('aO').hidden=!on;$('fC').hidden=!on;$('aD').hidden=on;
-  $('nS').hidden=!on;$('nS').parentNode.className=on?'row r3':'row'}
+}
 $('aO').onclick=()=>{if(st.queue.length||st.fd||Object.keys(st.pd||{}).length){$('cM').textContent='ยังมีรายการรอส่ง ส่งให้ครบก่อน';return}
-  ask('ออกจากระบบเครื่องนี้?','ยอดขายในชีทไม่หาย แต่เครื่องนี้จะดูยอดไม่ได้จนกว่าจะเข้าสู่ระบบใหม่','ไม่ออก','ออกจากระบบ',()=>{cfg={u:APP,k:''};D={ver:0,farms:D.farms.map(x=>({...x,share:0})),points:D.points,sales:null,url:''};ei=open=null;$('cK').value='';$('cM').textContent='';keep();draw();load();bar()})};
+  ask('ออกจากระบบเครื่องนี้?','ยอดขายในชีทไม่หาย แต่เครื่องนี้จะแก้ไขไม่ได้จนกว่าจะใส่รหัสใหม่','ไม่ออก','ออกจากระบบ',()=>{cfg={u:APP,k:''};D={ver:0,farms:D.farms,points:D.points,sales:null,url:''};ei=open=null;$('cK').value='';$('cM').textContent='';keep();draw();load();bar()})};
 async function join(){if(!location.hash.startsWith('#j='))return;let j;
   try{j=JSON.parse(atob(location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/')))}catch(e){}
   history.replaceState(null,'',location.pathname);view('A');
@@ -316,8 +316,8 @@ async function join(){if(!location.hash.startsWith('#j='))return;let j;
 function stat(msg){farmsUI();admin();
   $('sFarm').innerHTML=[{id:0,name:'รวม'},...D.farms].map(x=>`<button data-s="${x.id}" aria-pressed="${x.id===sf}">${esc(x.name)}</button>`).join('');
   $('mMine').setAttribute('aria-pressed',mine);$('mAll').setAttribute('aria-pressed',!mine);
-  if(D.url)$('sheet').href=D.url;$('sheet').hidden=!D.url;
-  if(!isA()||!D.sales){$('stat').innerHTML=`<div class="card">${esc(isA()?msg||'กำลังโหลดข้อมูล…':'เฉพาะแอดมิน')}</div>`;return}
+  if(D.url&&isA())$('sheet').href=D.url;$('sheet').hidden=!D.url||!isA();
+  if(!D.sales||!isA()&&!(D.ver>=8)){$('stat').innerHTML=`<div class="card">${esc(msg||(!isA()&&D.ver?'แอดมินต้องอัปเดต Code.gs ก่อน จึงจะดูสถิติจากลิงก์ได้':'กำลังโหลดข้อมูล…'))}</div>`;return}
   const val=s=>mine?s.mine:s.total,Y={};
   allSales().filter(s=>!sf||s.farm===sf).forEach(s=>(Y[yearOf(s)]=Y[yearOf(s)]||[]).push(s));
   const T=Object.keys(Y).sort((a,b)=>b-a).map(y=>{const a=Y[y],w=a.filter(s=>s.kg);const kg=w.reduce((t,s)=>t+s.kg,0);
@@ -326,7 +326,7 @@ function stat(msg){farmsUI();admin();
   const A=T.reduce((a,t)=>({v:a.v+t.v,kg:a.kg+t.kg,n:a.n+t.n,g:a.g+t.avg*t.kg}),{v:0,kg:0,n:0,g:0});
   const all=T.length?`<div class="card" id="allY" style="border:2px solid var(--green)"><div class="s">รวมทุกปี (${T.length>1?T[T.length-1].y+'–'+T[0].y:T[0].y}) · ${mine?'ส่วนของเรา':'เงินรวมทั้งหมด'}</div><div class="num">${f(A.v,0)} บาท</div><div class="s" id="allS" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin-top:4px;white-space:nowrap"><span>${f(A.kg,1)} กก. · ขาย ${A.n} ครั้ง</span><span>เฉลี่ย ${f(A.kg?A.g/A.kg:0)} บาท/กก.</span></div></div>`:'';
   $('stat').innerHTML=(msg?`<div class="msg">${esc(msg)}</div>`:'')+all+(T.length?T.map(t=>`<button class="yr" data-y="${t.y}" aria-expanded="${open===t.y}"><b><span>ปีกรีด ${t.y}</span><span>${f(t.v,0)} บาท</span></b><div class="bar" style="width:${(t.v/mx*100).toFixed(1)}%;margin:6px 0"></div><span class="s"><span>${f(t.kg,1)} กก. · ขาย ${t.n} ครั้ง</span><span>เฉลี่ย ${f(t.avg)} บาท/กก.</span></span></button>`+
-    (open===t.y?`<div class="card" style="margin-top:4px">${t.a.sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<div class="li"><span>${thd(s.date)}${sf?'':' '+esc(nm(s.farm))}<br><span class="s">${s.kg?f(s.kg)+' กก. × '+f(s.price):esc(s.note)}${s.kg&&s.note?' · '+esc(s.note):''}</span></span><b>${f(val(s),0)}</b>${s.wait?(st.queue.some(q=>q.id===s.id&&!q.tried)?`<button data-e="${esc(s.id)}">แก้</button>`:'<span class="s">รอส่ง</span>'):`<button data-c="${esc(s.id)}" style="color:var(--green)">แก้ไข</button>`}</div>`+(ei===s.id?edForm(s):'')+((s.workers||[]).some(x=>x[0])?table(s.workers,s.price):'')).join('')}</div>`:'')).join(''):'<div class="card">ยังไม่มียอดขาย</div>');
+    (open===t.y?`<div class="card" style="margin-top:4px">${t.a.sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<div class="li"><span>${thd(s.date)}${sf?'':' '+esc(nm(s.farm))}<br><span class="s">${s.kg?f(s.kg)+' กก. × '+f(s.price):esc(s.note)}${s.kg&&s.note?' · '+esc(s.note):''}</span></span><b>${f(val(s),0)}</b>${s.wait?(st.queue.some(q=>q.id===s.id&&!q.tried)?`<button data-e="${esc(s.id)}">แก้</button>`:'<span class="s">รอส่ง</span>'):!isA()?'':`<button data-c="${esc(s.id)}" style="color:var(--green)">แก้ไข</button>`}</div>`+(ei===s.id?edForm(s):'')+((s.workers||[]).some(x=>x[0])?table(s.workers,s.price):'')).join('')}</div>`:'')).join(''):'<div class="card">ยังไม่มียอดขาย</div>');
 }
 const hasW=s=>(s.workers||[]).some(x=>x[0]);
 const edForm=s=>`<div class="ed"><div class="row"><div><label for="eS">ปีกรีด</label><select id="eS">${seOpt(s.season||bySe(s.date))}</select></div><div><label for="eD">วันที่ขาย</label><input id="eD" type="date" value="${s.date}"></div></div>
